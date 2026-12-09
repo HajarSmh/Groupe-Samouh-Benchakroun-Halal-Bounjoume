@@ -1,4 +1,4 @@
-"""Chargement du modèle sauvegardé et prédiction pour un relevé."""
+"""Chargement du modèle sauvegardé et prédiction pour relevé."""
 import json
 from dataclasses import dataclass
 

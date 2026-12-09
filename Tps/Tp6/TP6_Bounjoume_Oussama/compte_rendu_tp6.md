@@ -1,6 +1,6 @@
 # Compte rendu · TP6 : conteneuriser MaintAI (Docker, Docker Compose)
 
-**Groupe :** Groupe 5  ·  **Membres :** Oussama Bounjoume  ·  **Date :** 09/12/2026
+**Groupe :** Groupe 5  ·  **Membres :** Oussama Bounjoume, Hajar Samouh, Benchakroune Imane, Halal Saad  ·  **Date :** 09/12/2026
 
 > Remplissez chaque partie dans ce fichier, puis rendez-le avec la pull request du TP6.
 > Collez les sorties du terminal entre les lignes ``` (trois accents graves).
@@ -181,6 +181,7 @@ Nous emballons le code et les dépendances figées dans l'image `maintai:0.4.0` 
 - Lien de la pull request : `https://github.com/HajarSmh/Groupe-Samouh-Benchakroun-Halal-Bounjoume/tree/dev`
 - Le tag `tp6` existe sur GitHub : oui
 - `git status` avant le commit : `.env`, `models/` ou `data/*.csv` apparaissaient-ils ? non
+- Also look in Assets folder for images about the actual streamlit page
 
 ## 9. Ce qui reste flou
 

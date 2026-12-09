@@ -1,6 +1,6 @@
 # Exercices · Séance 8 : Docker et Docker Compose
 
-**Auteur :** Oussama Bounjoume  ·  **Groupe :** Groupe 5  
+**Auteur :** Oussama Bounjoume  ·  **Groupe :** Groupe 6 
 
 ## Exercice 1 — Quatre Dockerfile en panne
 

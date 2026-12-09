@@ -1,6 +1,6 @@
 # Compte rendu · TP6 : conteneuriser MaintAI (Docker, Docker Compose)
 
-**Groupe :** Groupe 5  ·  **Membres :** Oussama Bounjoume, Hajar Samouh, Benchakroune Imane, Halal Saad  ·  **Date :** 09/12/2026
+**Groupe :** Groupe 5  ·  **Membres :** Oussama Bounjoume, Hajar Samouh, Benchakroune Imane, Halal Saad  ·  **Date :** 09/12/2026  **Heure:** 5:14
 
 > Remplissez chaque partie dans ce fichier, puis rendez-le avec la pull request du TP6.
 > Collez les sorties du terminal entre les lignes ``` (trois accents graves).

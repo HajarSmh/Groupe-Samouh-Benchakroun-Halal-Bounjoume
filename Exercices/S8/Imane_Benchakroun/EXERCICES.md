@@ -2,13 +2,6 @@
 
 **Auteur :** Imane Benchakroun  ·  **Groupe :** Samouh · Benchakroun · Halal · Bounjoume  ·  **Date :** 09/12/2026
 
-> Toutes les sorties ci-dessous viennent de ma machine (dossier `Tps/Tp6/Benchakroun_Imane/TP6`).
-> Les builds ont été lancés avec `--progress=plain` pour lire les étapes `CACHED`.
-> Dans ce journal, `#6` à `#10` correspondent aux étapes `[2/6]` à `[6/6]` du Dockerfile
-> (`#1` à `#5` sont les étapes internes de Docker et `[1/6] FROM`).
-
----
-
 ## Exercice 1 — Quatre Dockerfile en panne
 
 ### Les différences

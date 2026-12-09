@@ -1,0 +1,25 @@
+# MaintAI en deux conteneurs : l'API et l'interface Streamlit.
+# Lancer : docker compose up --build      Arrêter : docker compose down
+
+services:
+  api:
+    build: .
+    image: maintai:0.4.0
+    env_file: .env                     # MAINTAI_API_KEY
+    ports:
+      - "8000:8000"                    # PC:conteneur
+    volumes:
+      - ./models:/app/models:ro        # le modèle arrive par volume, en lecture seule
+
+  ui:
+    image: maintai:0.4.0               # la même image, une autre commande
+    command: ["python", "-m", "streamlit", "run", "ui/app.py",
+              "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+    environment:
+      MAINTAI_API_URL: http://api:8000 # le nom du service, port 8000
+    ports:
+      - "8601:8501"
+    volumes:
+      - ./data:/app/data:ro            # les données du PC, en lecture seule
+    depends_on:
+      - api

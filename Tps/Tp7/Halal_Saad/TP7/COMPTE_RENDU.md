@@ -11,12 +11,12 @@
 
 Où se trouve votre fichier `ci.yml` dans le dépôt (chemin complet depuis la racine) ?
 
-- .github\workflows\ci.yml
+…
 
 Dernière ligne de `python -m pytest` après la mise en place :
 
 ```
-================================================================== 8 failed, 42 passed, 4 warnings in 49.48s ===================================================================
+(collez ici)
 ```
 
 ## 2. Sprint 1 : le fichier ci.yml

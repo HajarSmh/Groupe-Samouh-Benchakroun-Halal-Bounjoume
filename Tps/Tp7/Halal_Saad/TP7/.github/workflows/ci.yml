@@ -1,0 +1,54 @@
+# Intégration continue de MaintAI (TP7).
+# GitHub ne lit ce fichier qu'à la racine du dépôt : .github/workflows/ci.yml
+# À chaque push sur main et à chaque pull request : lint, entraînement, tests, image Docker.
+# À chaque tag v* (v0.5.0, v0.5.1...) : l'image est en plus publiée sur ghcr.io.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+defaults:
+  run:
+    working-directory: TP/TP7          # le projet est dans ce dossier du dépôt
+
+jobs:
+  test:
+    runs-on: ubuntu-latest             # une machine Linux neuve, prêtée par GitHub
+    steps:
+      - uses: actions/checkout@v5      # 1. récupérer le code du commit
+      - uses: actions/setup-python@v6  # 2. installer Python, comme sur nos PC
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: TP/TP7/requirements.txt
+      # TODO sprint 1 : une ligne « - run: ... » par commande, dans cet ordre
+      #   3. installer requirements.txt, puis le package en mode éditable
+      #   4. ruff check maintai tests ui
+      #   5. générer les données, puis entraîner le modèle
+      #   6. lancer les tests
+      - uses: actions/upload-artifact@v6       # 7. le modèle produit, téléchargeable depuis la page du run
+        with:
+          name: maintai-modele
+          path: |
+            TP/TP7/models/
+            TP/TP7/data/sensors.csv
+
+  image:
+    # TODO sprint 1 : ce job ne doit démarrer que si le job test est vert (needs)
+    runs-on: ubuntu-latest
+    # TODO sprint 1 : permissions : lire le code (contents), écrire les paquets (packages)
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t maintai:ci .
+      - name: Publier l'image (tags v* seulement)
+        # TODO sprint 1 : seulement pour un tag v* (condition if: sur github.ref)
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/maintai:${GITHUB_REF_NAME}
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag maintai:ci "$IMAGE"
+          docker push "$IMAGE"
+          echo "Image publiée : $IMAGE"

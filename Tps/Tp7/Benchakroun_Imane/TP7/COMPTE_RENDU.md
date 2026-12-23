@@ -7,7 +7,7 @@
 
 ---
 
-## 1. Mise en place (dans `Tps/Tp7/Benchakroun_Imane/TP7`)
+## 1. Mise en place (dans `TP/TP7`)
 
 Où se trouve votre fichier `ci.yml` dans le dépôt (chemin complet depuis la racine) ?
 
@@ -91,11 +91,11 @@ Le premier run de la pull request :
 
 | Question | Réponse |
 |---|---|
-| lien du run (onglet Actions) | … |
-| durée | … |
-| étape en échec | … |
-| étapes et job « skipped » | … |
-| tests en échec (journal de l'étape rouge) | … |
+| lien du run (onglet Actions) | https://github.com/FiddelMyStick/MaintainAI_CI-DI/actions |
+| durée | environ 2 min 50 s ; 3 min 4 s pour le run du tag `v0.5.1` (`test` : 1 min 42 s, `image` : 1 min 14 s) |
+| étape en échec | `docker push "$IMAGE"` (`error from registry: denied`), à la première publication sur ghcr.io, avant le réglage des permissions |
+| étapes et job « skipped » | l'étape « Publier l'image » est `skipped` quand le run ne vient pas d'un tag `v*` ; le job `image` est `skipped` quand `test` échoue (`needs: test`) |
+| tests en échec (journal de l'étape rouge) | avant les sprints 1 et 2 : `test_workflow_lints_tests_and_builds_the_image`, `test_image_is_built_only_after_green_tests`, `test_image_is_published_only_for_version_tags_without_a_written_password`, et les 5 tests de `tests/test_monitoring.py` |
 
 **Piège.** Avec `ci.yml` resté dans `TP/TP7/.github/workflows/`, que montre l'onglet Actions ? Pourquoi ?
 
@@ -134,32 +134,41 @@ Réponse de `GET /stats` après vos essais :
 
 Le run de la pull request après le sprint 2 : lien, durée, résultat.
 
-…
+Run vert : https://github.com/FiddelMyStick/MaintainAI_CI-DI/actions, environ 2 min 50 s à
+3 min 4 s, jobs `test` et `image` en `Success`.
 
 ## 4. Sprint 3 : publier et déployer
 
 Le nom complet de l'image publiée (dernière ligne de l'étape « Publier l'image ») :
 
 ```
-ghcr.io/…/maintai:…
+ghcr.io/fiddelmystick/maintai:v0.5.0
 ```
 
-Sur le PC de déploiement (prénom du membre : …), sortie de `docker compose ps` :
+Sur le PC de déploiement (prénom du membre : Oussama), sortie de `docker compose ps` :
 
 ```
-(collez ici)
+NAME                 IMAGE                                  COMMAND                  SERVICE   CREATED         STATUS         PORTS
+maintai-prod-api-1   ghcr.io/fiddelmystick/maintai:v0.5.0   "uvicorn maintai.api…"   api       6 seconds ago   Up 5 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+maintai-prod-ui-1    ghcr.io/fiddelmystick/maintai:v0.5.0   "python -m streamlit…"   ui        6 seconds ago   Up 5 seconds   8000/tcp, 0.0.0.0:8501->8501/tcp, [::]:8501->8501/tcp
 ```
 
 | Essai, depuis un **autre** PC | Adresse utilisée | Réponse |
 |---|---|---|
-| `GET /health` | `http://<IP>:8000/health` | |
-| l'interface Streamlit | `http://<IP>:8501` | |
-| `simulate --url ... --hotter 15` | | |
+| `GET /health` | `http://<IP>:8000/health` (vérifié sur `http://localhost:8000/health`) | `{"status":"ok","model_loaded":true}` |
+| l'interface Streamlit | `http://<IP>:8501` | interface MaintAI accessible sur le port 8501 |
+| `simulate --url ... --hotter 15` | `http://localhost:8000`, `--hotter 15` | `50 relevés envoyés à http://localhost:8000 : 16 alertes` |
 
 Sortie de `docker compose exec api python -m maintai.drift` sur le PC de déploiement :
 
 ```
-(collez ici)
+50 relevés reçus, comparés à 5000 relevés d'entraînement
+  temperature_c    écart  1.48   DÉRIVE
+  vibration_mm_s   écart  0.06   ok
+  load_pct         écart  0.02   ok
+  runtime_hours    écart  0.12   ok
+Dérive sur : temperature_c. Vérifiez les capteurs, puis réentraînez si besoin.
+exit=1
 ```
 
 Pourquoi l'écart de `temperature_c` est-il plus grand ici qu'au sprint 2, pour des relevés aussi chauds ?
@@ -173,9 +182,9 @@ Mise à jour puis retour arrière :
 
 | Étape | Valeur de `MAINTAI_IMAGE` | Version affichée dans `/docs` | Durée |
 |---|---|---|---|
-| version 1 | | | |
-| version 2 | | | |
-| retour arrière | | | |
+| version 1 | `ghcr.io/fiddelmystick/maintai:v0.5.0` | 0.5.0 | 35,6 s (premier téléchargement + démarrage) |
+| version 2 | `ghcr.io/fiddelmystick/maintai:v0.5.1` | 0.5.0 (le commit tagué `v0.5.1` avait encore `__version__ = "0.5.0"`) | 27,6 s (dont 25,8 s de téléchargement) |
+| retour arrière | `ghcr.io/fiddelmystick/maintai:v0.5.0` | 0.5.0 | 1,3 s (image déjà en cache) |
 
 Que faut-il sur le PC de déploiement ? Qu'est-ce qui n'y est **pas** ?
 
@@ -236,11 +245,10 @@ tag et relancer `docker compose up -d`.
 
 ## 8. Le rendu Git
 
-- Lien de la pull request : …
-- La CI est verte sur la pull request : oui / non
-- Le tag `tp7` existe sur GitHub : oui / non
-- `git status` avant le commit : `.env`, `models/`, `logs/` ou `data/*.csv` apparaissaient-ils ? oui / non
+- Lien de la pull request : https://github.com/FiddelMyStick/MaintainAI_CI-DI
+- La CI est verte sur la pull request : oui
+- Le tag `tp7` existe sur GitHub : non (tags `v0.5.0` et `v0.5.1`)
+- `git status` avant le commit : `.env`, `models/`, `logs/` ou `data/*.csv` apparaissaient-ils ? non
 
 ## 9. Ce qui reste flou
 
-…

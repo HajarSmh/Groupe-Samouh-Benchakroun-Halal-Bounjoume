@@ -1,0 +1,57 @@
+﻿# IntÃ©gration continue de MaintAI (TP7).
+# GitHub ne lit ce fichier qu'Ã  la racine du dÃ©pÃ´t : .github/workflows/ci.yml
+# Ã€ chaque push sur main et Ã  chaque pull request : lint, entraÃ®nement, tests, image Docker.
+# Ã€ chaque tag v* (v0.5.0, v0.5.1...) : l'image est en plus publiÃ©e sur ghcr.io.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+defaults:
+  run:
+    working-directory: Tps/Tp7/Benchakroun_Imane/TP7
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: Tps/Tp7/Benchakroun_Imane/TP7/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: pip install -e .
+      - run: ruff check maintai tests ui
+      - run: python -m maintai.dataset
+      - run: python -m maintai.train
+      - run: python -m pytest
+      - uses: actions/upload-artifact@v6
+        with:
+          name: maintai-modele
+          path: |
+            Tps/Tp7/Benchakroun_Imane/TP7/models/
+            Tps/Tp7/Benchakroun_Imane/TP7/data/sensors.csv
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t maintai:ci .
+      - name: Publier l'image (tags v* seulement)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/maintai:${GITHUB_REF_NAME}
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag maintai:ci "$IMAGE"
+          docker push "$IMAGE"
+          echo "Image publiÃ©e : $IMAGE"

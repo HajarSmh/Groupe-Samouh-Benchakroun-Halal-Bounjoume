@@ -1,0 +1,15 @@
+{"question": "Que faire si la vibration dépasse 15 mm/s ?", "source": "procedure_vibration.md", "attendu": "arrêtée dans l'heure"}
+{"question": "Le moteur de la presse est brûlant, faut-il l'arrêter ?", "source": "procedure_surchauffe.md", "attendu": "85 °C"}
+{"question": "Tous les combien faut-il vidanger l'huile de la presse hydraulique ?", "source": "notice_presse_hydraulique.md", "attendu": "4 000 heures"}
+{"question": "Le compresseur fait un bruit de métal quand il démarre, d'où ça vient ?", "source": "notice_compresseur.md", "attendu": "courroie"}
+{"question": "La bande transporteuse ne bouge plus, que vérifier en premier ?", "source": "notice_convoyeur.md", "attendu": "arrêt d'urgence à câble"}
+{"question": "Que se passe-t-il si la pompe tourne sans eau ?", "source": "notice_pompe.md", "attendu": "garniture"}
+{"question": "Il y a une flaque d'huile sous le tour, que faire ?", "source": "notice_tour.md", "attendu": "graissage centralisé"}
+{"question": "Quelles sont les étapes pour mettre une machine en sécurité avant de la réparer ?", "source": "procedure_consignation.md", "attendu": "cadenas"}
+{"question": "Peut-on mélanger deux graisses différentes ?", "source": "procedure_lubrification.md", "attendu": "mélanger"}
+{"question": "Pourquoi la presse 3 est-elle tombée en panne en 2024 ?", "source": "rapport_incident_2024_03.md", "attendu": "graissage"}
+{"question": "Où faut-il jeter les chiffons pleins d'huile ?", "source": "manuel_atelier.md", "attendu": "fût rouge"}
+{"question": "Quelle pression doit-on avoir aux prises d'air de l'atelier ?", "source": "manuel_atelier.md", "attendu": "6 bar"}
+{"question": "Combien de temps faut-il pour recharger un chariot élévateur ?", "source": "manuel_atelier.md", "attendu": "huit heures"}
+{"question": "Quand a-t-on changé la courroie du compresseur C1 ?", "source": "registre_maintenance_2025.md", "attendu": "14 avril"}
+{"question": "Quelle intervention a été faite sur la pompe P4 ?", "source": "registre_maintenance_2025.md", "attendu": "P4"}

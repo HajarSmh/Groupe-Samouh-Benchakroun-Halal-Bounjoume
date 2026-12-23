@@ -38,9 +38,13 @@ def decouper(texte: str, taille: int = 60, chevauchement: int = 15) -> list[str]
     """Des morceaux de `taille` mots ; deux morceaux voisins partagent `chevauchement` mots."""
     if not 0 <= chevauchement < taille:
         raise ValueError("Il faut 0 <= chevauchement < taille")
-    # TODO sprint 2 : couper texte.split() en morceaux de `taille` mots, qui avancent de
-    #   (taille - chevauchement) mots ; aucun mot ne doit être perdu ; un texte court donne un seul morceau
-    raise NotImplementedError("decouper : à écrire au sprint 2")
+    mots = texte.split()
+    morceaux = []
+    for debut in range(0, len(mots), taille - chevauchement):
+        morceaux.append(" ".join(mots[debut:debut + taille]))
+        if debut + taille >= len(mots):   # la fin est atteinte
+            break
+    return morceaux
 
 
 @dataclass
@@ -78,12 +82,10 @@ def construire_index(dossier: Path, embed: Embedder, taille: int = 60, chevauche
 
 def chercher(question: str, index: Index, embed: Embedder, k: int = 3) -> list[dict]:
     """Les k morceaux les plus proches de la question, du plus proche au moins proche."""
-    # TODO sprint 2 :
-    #   1. le vecteur de la question, ramené à la longueur 1 (embed, puis normaliser)
-    #   2. un cosinus par morceau, en une seule opération (index.vecteurs @ ...)
-    #   3. les indices des k plus grands scores, du plus grand au plus petit (np.argsort)
-    #   4. pour chacun : la source et le texte du morceau, et son score arrondi à 3 chiffres
-    raise NotImplementedError("chercher : à écrire au sprint 2")
+    q = normaliser(embed([question]))[0]
+    scores = index.vecteurs @ q
+    meilleurs = np.argsort(scores)[::-1][:k]
+    return [{**index.morceaux[i], "score": round(float(scores[i]), 3)} for i in meilleurs]
 
 
 def main(argv: list[str] | None = None) -> int:

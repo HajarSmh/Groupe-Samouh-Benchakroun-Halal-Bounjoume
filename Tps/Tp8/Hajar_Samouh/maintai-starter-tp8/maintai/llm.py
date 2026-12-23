@@ -5,10 +5,10 @@ Usage : python -m maintai.llm "la presse 3 chauffe, 85 °C, et vibre fort depuis
 import json
 import sys
 from collections.abc import Callable
-from typing import Literal  # noqa: F401  (sprint 1)
+from typing import Literal
 
 import httpx
-from pydantic import BaseModel, Field, ValidationError  # noqa: F401  (sprint 1)
+from pydantic import BaseModel, Field, ValidationError
 
 from maintai.config import get_settings
 
@@ -20,10 +20,9 @@ class Incident(BaseModel):
     """Le formulaire que le LLM doit remplir."""
 
     machine: str
-    # TODO sprint 1 : trois champs, avec leurs règles (voir le polycopié)
-    #   symptome      : une seule des valeurs surchauffe, vibration, bruit, fuite, arret, autre (Literal)
-    #   urgence       : un entier de 1 à 3 (Field)
-    #   temperature_c : un nombre entre -20 et 150, ou absent (None par défaut)
+    symptome: Literal["surchauffe", "vibration", "bruit", "fuite", "arret", "autre"]
+    urgence: int = Field(ge=1, le=3)
+    temperature_c: float | None = Field(default=None, ge=-20, le=150)
 
 
 def ollama(consigne: str, schema: dict | None = None) -> str:
@@ -53,12 +52,13 @@ def extraire_incident(message: str, llm: LLM) -> Incident:
         "Extrais l'incident de ce message de technicien. Réponds uniquement en JSON "
         f"avec les champs machine, symptome, urgence (1 à 3), temperature_c.\n\n{message}"
     )
-    # TODO sprint 1 : au plus deux essais.
-    #   1. envoyer la consigne au LLM : brut = llm(consigne)
-    #   2. lire ET vérifier la réponse : Incident.model_validate_json(brut) ; si elle passe, la rendre
-    #   3. si Pydantic lève ValidationError : ajouter l'erreur à la consigne, et recommencer une fois
-    #   après deux échecs : raise ValueError("Le LLM n'a pas produit de JSON valide")
-    raise NotImplementedError("extraire_incident : à écrire au sprint 1")
+    for _ in range(2):
+        brut = llm(consigne)
+        try:
+            return Incident.model_validate_json(brut)
+        except ValidationError as err:
+            consigne += f"\n\nRéponse invalide : {err.errors()[0]['msg']}. Corrige."
+    raise ValueError("Le LLM n'a pas produit de JSON valide")
 
 
 def main(argv: list[str] | None = None) -> int:

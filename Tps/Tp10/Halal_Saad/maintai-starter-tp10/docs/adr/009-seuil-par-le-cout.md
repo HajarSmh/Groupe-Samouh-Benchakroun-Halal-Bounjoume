@@ -1,6 +1,6 @@
 # ADR 009 : le seuil d'alerte choisi par le coût
 
-Date : 30/12/2026 · Auteurs : groupe G6 (Samouh Hajar, Benchakroune Imane, Halal Saad, Bounjoume Oussama)
+**Groupe :** G6  ·  **Membres :** Samouh Hajar - Benchakroune Imane - Halal Saad - Bounjoume Oussama  ·  **Date :** 30/12/2026 18h02
 
 ## Contexte
 Le chef d'atelier trouve qu'il y a trop de pannes imprévues. Le seuil de 0,30, choisi à l'œil au TP7 (ADR 004),

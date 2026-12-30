@@ -1,6 +1,6 @@
 # Compte rendu · TP10 : MaintAI 1.0, mesuré, expliqué, documenté
 
-**Groupe :** G6  ·  **Membres :** Samouh Hajar - Benchakroune Imane - Halal Saad - Bounjoume Oussama  ·  **Date :** 30/12/2026
+**Groupe :** G6  ·  **Membres :** Samouh Hajar - Benchakroune Imane - Halal Saad - Bounjoume Oussama  ·  **Date :** 30/12/2026 18h02
 
 > Remplissez chaque partie dans ce fichier, puis rendez-le avec la pull request du TP10.
 > Collez les sorties du terminal entre les lignes ``` (trois accents graves).

@@ -35,19 +35,18 @@ def test_qualite_minimale_au_seuil_choisi(model, trained_model):
     assert m["precision"] >= 0.45     # au moins une alerte sur deux est une vraie panne, à peu près
 
 
-# TP10 · sprint 3 : écrivez les trois tests suivants, puis retirez les pytest.fail.
-
 @pytest.mark.parametrize("variable", FEATURES)
 def test_plus_d_usure_ne_fait_jamais_baisser_le_risque(model, variable):
-    # Partir de NORMAL, augmenter seulement `variable` de HAUSSES[variable] : la probabilité doit monter.
-    pytest.fail("TP10 · sprint 3 : test de direction à écrire")
+    plus_use = {**NORMAL, variable: NORMAL[variable] + HAUSSES[variable]}      # une seule variable change
+    assert proba(model, plus_use) > proba(model, NORMAL)
 
 
 def test_l_ordre_des_champs_ne_change_rien(model):
-    # Le même relevé, avec ses champs dans l'ordre inverse : la même probabilité (pytest.approx).
-    pytest.fail("TP10 · sprint 3 : test d'invariance à écrire")
+    inverse = dict(reversed(list(NORMAL.items())))
+    assert list(inverse) != list(NORMAL)              # l'ordre a vraiment changé
+    assert proba(model, inverse) == pytest.approx(proba(model, NORMAL))
 
 
 def test_une_machine_tres_usee_declenche_une_alerte(model):
-    # 85 °C, 9 mm/s, 95 % de charge, 19 000 h : la probabilité doit atteindre le seuil de get_settings().
-    pytest.fail("TP10 · sprint 3 : test à écrire")
+    usee = {"temperature_c": 85.0, "vibration_mm_s": 9.0, "load_pct": 95.0, "runtime_hours": 19000}
+    assert proba(model, usee) >= get_settings().threshold

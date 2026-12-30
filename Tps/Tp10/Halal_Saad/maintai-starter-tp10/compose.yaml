@@ -4,7 +4,7 @@
 services:
   api:
     build: .
-    image: maintai:0.7.0
+    image: maintai:1.0.0
     env_file: .env                     # MAINTAI_API_KEY (TP2) et MAINTAI_ADMIN_KEY (TP9)
     environment:
       # TP9 : Ollama tourne sur le PC, pas dans le conteneur ; localhost serait le conteneur lui-même
@@ -21,7 +21,7 @@ services:
       - ./index:/app/index             # TP9 : l'index, réécrit par /v1/reindex
 
   ui:
-    image: maintai:0.7.0               # la même image, une autre commande
+    image: maintai:1.0.0               # la même image, une autre commande
     command: ["python", "-m", "streamlit", "run", "ui/app.py",
               "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
     environment:

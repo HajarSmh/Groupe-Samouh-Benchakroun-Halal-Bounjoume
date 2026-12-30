@@ -19,10 +19,10 @@ from maintai.api.schemas import (
 )
 from maintai.api.security import require_admin, require_api_key
 from maintai.config import get_settings
-from maintai.llm import LLM, Incident, extraire_incident, ollama_incident  # noqa: F401 (sprint 2)
+from maintai.llm import LLM, Incident, extraire_incident, ollama_incident
 from maintai.monitoring import RequestStats, log_prediction, logger
 from maintai.predict import Predictor
-from maintai.rag.answer import Reponse, ollama_reponse, repondre  # noqa: F401 (sprint 2)
+from maintai.rag.answer import Reponse, ollama_reponse, repondre
 from maintai.rag.index import Embedder, Index, construire_index, ollama_embed
 
 state: dict = {}
@@ -119,15 +119,22 @@ def predict(reading: SensorReading) -> PredictionOut:
 @router.post("/question", response_model=Reponse)
 def question(body: QuestionIn, role: Role, embed: Embed, llm: LlmReponse) -> Reponse:
     """La réponse à partir des documents que ce rôle a le droit de lire, avec ses sources."""
-    # Sans index (state["index"] vaut None) : 503 avec un message qui dit de lancer python -m maintai.rag.index
-    raise NotImplementedError("TP9 · sprint 2 : /v1/question")
+    index = state.get("index")
+    if index is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Index absent : lancez python -m maintai.rag.index puis redémarrez l'API",
+        )
+    return repondre(body.question, index, embed, llm, role=role)
 
 
 @router.post("/incident", response_model=Incident)
 def incident(body: MessageIn, llm: LlmIncident) -> Incident:
     """Le message libre d'un technicien, rendu en incident vérifié (TP8, sprint 1)."""
-    # extraire_incident lève ValueError si le LLM échoue deux fois : rendre 502 avec le message
-    raise NotImplementedError("TP9 · sprint 2 : /v1/incident")
+    try:
+        return extraire_incident(body.message, llm)
+    except ValueError as e:                    # le LLM a échoué deux fois
+        raise HTTPException(status_code=502, detail=str(e)) from e
 
 
 @router.post("/reindex", dependencies=[Depends(require_admin)])

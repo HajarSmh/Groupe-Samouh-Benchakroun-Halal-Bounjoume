@@ -17,25 +17,32 @@ SEUILS = [round(0.05 * i, 2) for i in range(1, 20)]      # 0,05 ; 0,10 ; ... ; 0
 
 def matrice_confusion(y_vrai, proba, seuil: float) -> dict:
     """Les quatre cases : vrais positifs, faux positifs, faux négatifs, vrais négatifs."""
-    # TP10 · sprint 1 : une alerte, c'est p >= seuil.
-    #   alerte et panne (y == 1) : vp ; alerte sans panne : fp ; pas d'alerte mais panne : fn ; sinon : vn
-    #   rendre {"vp": ..., "fp": ..., "fn": ..., "vn": ...}
-    raise NotImplementedError("TP10 · sprint 1 : matrice_confusion")
+    m = {"vp": 0, "fp": 0, "fn": 0, "vn": 0}
+    for y, p in zip(y_vrai, proba):
+        alerte = p >= seuil
+        if alerte and y == 1:
+            m["vp"] += 1
+        elif alerte:
+            m["fp"] += 1
+        elif y == 1:
+            m["fn"] += 1
+        else:
+            m["vn"] += 1
+    return m
 
 
 def metriques(m: dict) -> dict:
     """Rappel, précision et F1 à partir de la matrice ; 0 quand la division est impossible."""
-    # TP10 · sprint 1 :
-    #   rappel = vp / (vp + fn)        la part des pannes que le modèle voit
-    #   précision = vp / (vp + fp)     la part des alertes qui sont de vraies pannes
-    #   F1 = 2 × rappel × précision / (rappel + précision)
-    #   0.0 quand le dénominateur vaut 0 ; chaque valeur arrondie à 3 chiffres
-    raise NotImplementedError("TP10 · sprint 1 : metriques")
+    vp, fp, fn = m["vp"], m["fp"], m["fn"]
+    rappel = vp / (vp + fn) if vp + fn else 0.0
+    precision = vp / (vp + fp) if vp + fp else 0.0
+    f1 = 2 * rappel * precision / (rappel + precision) if rappel + precision else 0.0
+    return {"rappel": round(rappel, 3), "precision": round(precision, 3), "f1": round(f1, 3)}
 
 
 def cout(m: dict, cout_panne: float, cout_alerte: float) -> float:
     """Une panne ratée coûte cout_panne ; une fausse alerte coûte cout_alerte."""
-    raise NotImplementedError("TP10 · sprint 1 : cout")
+    return m["fn"] * cout_panne + m["fp"] * cout_alerte
 
 
 def balayer(y_vrai, proba, cout_panne: float, cout_alerte: float, seuils=SEUILS) -> list[dict]:
@@ -49,14 +56,12 @@ def balayer(y_vrai, proba, cout_panne: float, cout_alerte: float, seuils=SEUILS)
 
 def meilleur_seuil(lignes: list[dict]) -> dict:
     """Le seuil de plus faible coût ; à coût égal, le plus haut (moins d'alertes)."""
-    # TP10 · sprint 1 : min(lignes, key=...) avec une clé qui trie d'abord par coût, puis par seuil décroissant
-    raise NotImplementedError("TP10 · sprint 1 : meilleur_seuil")
+    return min(lignes, key=lambda ligne: (ligne["cout"], -ligne["seuil"]))
 
 
 def seuil_theorique(cout_panne: float, cout_alerte: float) -> float:
     """Le seuil qui minimise le coût si les probabilités du modèle sont justes (bien calibrées)."""
-    # TP10 · sprint 1 : alerter vaut la peine quand p × cout_panne > (1 - p) × cout_alerte. Résolvez pour p.
-    raise NotImplementedError("TP10 · sprint 1 : seuil_theorique")
+    return cout_alerte / (cout_alerte + cout_panne)
 
 
 def main(argv: list[str] | None = None) -> dict:

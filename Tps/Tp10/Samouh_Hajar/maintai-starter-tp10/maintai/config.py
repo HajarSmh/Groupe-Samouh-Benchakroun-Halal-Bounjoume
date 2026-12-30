@@ -49,7 +49,7 @@ def get_settings() -> Settings:
     return Settings(
         data_path=Path(os.getenv("MAINTAI_DATA_PATH", str(ROOT / "data" / "sensors.csv"))),
         models_dir=Path(os.getenv("MAINTAI_MODELS_DIR", str(ROOT / "models"))),
-        threshold=float(os.getenv("MAINTAI_THRESHOLD", "0.3")),   # TP10 : à remplacer par le seuil de l'ADR 009
+        threshold=float(os.getenv("MAINTAI_THRESHOLD", "0.15")),   # ADR 009 : le seuil le moins cher
         api_key=os.getenv("MAINTAI_API_KEY") or None,
         admin_key=os.getenv("MAINTAI_ADMIN_KEY") or None,
         cors_origins=tuple(
